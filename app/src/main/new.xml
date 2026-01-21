@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<network-security-config>
+    <!-- Запрещаем cleartext глобально -->
+    <base-config cleartextTrafficPermitted="false">
+        <trust-anchors>
+            <certificates src="system" />
+        </trust-anchors>
+    </base-config>
+
+    <!-- Но явно прописываем настройки для твоего домена -->
+    <domain-config cleartextTrafficPermitted="true">
+        <!-- ВРЕМЕННО поставь true для теста. Если заработает - проблема точно в SSL Handshake -->
+        <domain includeSubdomains="true">myprojectbagrut.online</domain>
+    </domain-config>
+</network-security-config>
