@@ -43,6 +43,8 @@ class Registration {
     @SuppressLint("NotConstructor")
     @Composable
     fun Registration(goBack: () -> Boolean) {
+        val focusManager = LocalFocusManager.current
+
         Card(
         elevation = CardDefaults.cardElevation(defaultElevation = 15.dp)
 
@@ -132,10 +134,8 @@ class Registration {
                         value = viewModel.phonenumber,
                         singleLine = true,
                         onValueChange = {
-                            if(it.length == 1)
-                                viewModel.phonenumber = "+" + it
-                            else
-                            viewModel.phonenumber = it
+                            if(it !== "")
+                                viewModel.phonenumber = it
                                         },
                         shape = androidx.compose.foundation.shape.RoundedCornerShape(16.dp),
                         keyboardActions = KeyboardActions(

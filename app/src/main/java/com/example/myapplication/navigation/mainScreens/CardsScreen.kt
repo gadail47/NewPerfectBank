@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -61,6 +62,7 @@ import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.R
 import com.example.myapplication.navigation.mainScreens.viewModels.CardsScreenViewModel
 import com.example.myapplication.network.requests.ChangePINRequest
+import io.github.fornewid.placeholder.material3.placeholder
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -547,7 +549,10 @@ fun NameCardDialog(onCancel: () -> Unit, onConfirm: (name : String) -> Unit) {
           verticalArrangement = Arrangement.Bottom
         )
           {
-            NumsOfCard(index, last4nums)  //First side card Information
+            NumsOfCard(index,
+                last4nums,
+                viewModel
+                )  //First side card Information
             DateOfCard(month,year) //Second side card Information,29)
           }
       }
@@ -602,9 +607,10 @@ fun getValidNumbers(nums : String?) : String
 
   @Composable
   fun NumsOfCard(
-      index : Int,
-      last4nums : String) {
-      val viewModel : CardsScreenViewModel = viewModel()
+      index: Int,
+      last4nums: String,
+      viewModel: CardsScreenViewModel
+      ) {
       Box(
           modifier = Modifier.clickable(onClick = {
               viewModel.getNumbers(index)
@@ -616,13 +622,16 @@ fun getValidNumbers(nums : String?) : String
 
               ) {
               Text(
-                  if (viewModel.cardsUI[index].isNumbersShowed.value)
+                  if (viewModel.cardsUI[index].isNumbersShowed.collectAsState().value == CardStatus.Showed)
                       "${getValidNumbers(viewModel.cards[index].numbers)} "
                   else {
                       "**** **** **** **** "
                   },
                   style = MaterialTheme.typography.headlineSmall,
                   color = Color.Black,
+                  modifier = Modifier.placeholder(
+                      visible = viewModel.cardsUI[index].isNumbersShowed.collectAsState().value == CardStatus.Loading,
+                  )
               )
               Row(
                   verticalAlignment = Alignment.CenterVertically
@@ -633,7 +642,7 @@ fun getValidNumbers(nums : String?) : String
                       color = Color.Black
 
                   )
-                  if(!viewModel.cardsUI[index].isNumbersShowed.value){
+                  if(viewModel.cardsUI[index].isNumbersShowed.collectAsState().value == CardStatus.Showed ){
                       Icon(
                           painter = painterResource(R.drawable.ic_visibility),
                           null,
@@ -738,4 +747,10 @@ private fun ConfirmAndCancelButtons(onConfirm: () -> Unit, onCancel: () -> Unit)
     }
 
   }
+
+}
+sealed class CardStatus{
+    object Showed : CardStatus()
+    object Hidden : CardStatus()
+    object Loading : CardStatus()
 }

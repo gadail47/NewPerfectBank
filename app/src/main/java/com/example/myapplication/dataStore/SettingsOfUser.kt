@@ -9,6 +9,7 @@ import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import com.example.myapplication.App
 import com.example.myapplication.classes.Currency
+import com.example.myapplication.navigation.mainScreens.Theme
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
@@ -65,6 +66,7 @@ object CurrencyOfUser {
         object keys{
             val phone = stringPreferencesKey("phone")
             val mail = stringPreferencesKey("mail")
+            val theme = stringPreferencesKey("theme")
         }
         suspend fun setPhone(phone : String){
             App.appContext.dataStore.updateData {
@@ -90,5 +92,27 @@ object CurrencyOfUser {
                 preferences[keys.mail]
             }
         }
+        fun getTheme() : Flow<Theme>{
+            return App.appContext.dataStore.data.map { preferences ->
+                when(preferences[keys.theme]){
+                    "light" -> Theme.Light
+                    "dark" -> Theme.Dark
+                    else -> Theme.System
+                }
+            }
+        }
+        suspend fun setTheme(theme : Theme){
+                App.appContext.dataStore.updateData {
+                    it.toMutablePreferences().also { preferences ->
+                        preferences[keys.theme] = when(theme) {
+                            Theme.Light -> "light"
+                            Theme.Dark -> "dark"
+                            Theme.System -> "system"
+                        }
+
+                    }
+                }
+        }
+
     }
 }

@@ -7,10 +7,12 @@ import com.example.myapplication.App
 import com.example.myapplication.network.requests.ChangeMailRequest
 import com.example.myapplication.network.requests.ChangeNameRequest
 import com.example.myapplication.network.requests.ChangePINRequest
+import com.example.myapplication.network.requests.ChangePassRequest
 import com.example.myapplication.network.requests.ChangePhoneRequest
 import com.example.myapplication.network.requests.GetUserRequest
 import com.example.myapplication.network.requests.LoginRequest
 import com.example.myapplication.network.requests.RegistrationRequest
+import com.example.myapplication.network.requests.SendRequestRequest
 import com.example.myapplication.network.requests.TransferRequest
 import com.example.myapplication.network.responses.BalanceResponse
 import com.example.myapplication.network.responses.Bank_AccountResponse
@@ -22,8 +24,10 @@ import com.example.myapplication.network.responses.GetNameResponse
 import com.example.myapplication.network.responses.GetNumsResponse
 import com.example.myapplication.network.responses.GetPhoneResponse
 import com.example.myapplication.network.responses.GetUserResponse
+import com.example.myapplication.network.responses.HistoryList
 import com.example.myapplication.network.responses.LoginResponse
 import com.example.myapplication.network.responses.RegistrationResponse
+import com.example.myapplication.network.responses.RequestListResponse
 import okhttp3.ConnectionSpec
 import okhttp3.MultipartBody
 import okhttp3.OkHttpClient
@@ -172,5 +176,19 @@ interface APIService {
     suspend fun changeMail(@Body request : ChangeMailRequest) : Response<CheckResponse>
     @PATCH("changephone")
     suspend fun changePhone(@Body request: ChangePhoneRequest)
+    @PATCH("changepass")
+    suspend fun changePass(@Body request: ChangePassRequest) : Response<CheckResponse>
+    @DELETE("globalexit")
+    suspend fun globalLogOut( ) : Response<CheckResponse>
+    @POST("history")
+    suspend fun history(@Query("page") page: Int, @Query("currency") currency: String,) : Response<HistoryList>
+    @DELETE("deleterequest/{request_id}")
+    suspend fun deleteRequest(@Path("request_id") id : String) : Response<CheckResponse>
+    @POST("getrequests")
+    suspend fun getRequests() : Response<RequestListResponse>
+    @POST("acceptrequest/{request_id}")
+    suspend fun acceptRequest(@Path("request_id") id : String) : Response<CheckResponse>
+    @POST("sendrequest")
+    suspend fun sendRequest(@Body request : SendRequestRequest) : Response<RequestListResponse>
 }
 

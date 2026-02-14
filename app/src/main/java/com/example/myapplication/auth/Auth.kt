@@ -51,6 +51,20 @@ import com.example.myapplication.R
 import com.example.myapplication.navigation.mainScreens.viewModels.AuthViewModel
 
 class Auth {
+    /**
+     * A composable function that displays the main authentication screen.
+     *
+     * This screen serves as a wrapper for the authentication form. It checks for biometric
+     * hardware availability and sets up the basic layout using a `Scaffold`. The actual
+     * login form is delegated to the `Auth` composable.
+     *
+     * @param onBiometricAuthClick A lambda function to be invoked when the user requests
+     *                             biometric authentication (e.g., clicking the fingerprint icon).
+     *                             This should trigger the biometric prompt.
+     * @param changeScreen A lambda function that returns a `Boolean` and is invoked when the
+     *                     user clicks the "Register" text. It is intended to navigate to the
+     *                     registration screen.
+     */
     @Composable
     fun AuthScreen(
         onBiometricAuthClick: () -> Unit,
@@ -99,7 +113,7 @@ class Auth {
             verticalArrangement = Arrangement.Center
         )
         {
-            var focusManager = LocalFocusManager.current
+            val focusManager = LocalFocusManager.current
             Text("Log in", style = MaterialTheme.typography.headlineLarge)
             Spacer(Modifier.height(16.dp))
             Login(focusManager)

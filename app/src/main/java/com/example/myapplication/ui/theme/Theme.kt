@@ -5,8 +5,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.MutableState
-import androidx.compose.runtime.mutableStateOf
+import com.example.myapplication.navigation.mainScreens.Theme
 
 
 val DarkColorScheme = darkColorScheme(
@@ -97,14 +96,19 @@ val LightColorScheme = lightColorScheme(
 
 @Composable
 fun MyApplicationTheme(
-    darkTheme: MutableState<Boolean> = mutableStateOf<Boolean>(isSystemInDarkTheme()),
+    darkTheme : Theme,
+
     // Dynamic color is available on Android 12+
     content: @Composable () -> Unit
 ) {
-   val colorScheme = when {
+   val colorScheme = when(darkTheme) {
 
-        darkTheme.value -> DarkColorScheme
-        else -> LightColorScheme
+        Theme.Dark -> DarkColorScheme // if user choose dark theme native
+        Theme.Light -> LightColorScheme // if user choose light theme native
+        Theme.System -> if(isSystemInDarkTheme()) //system theme
+            DarkColorScheme
+        else
+            LightColorScheme
     }
 
    MaterialTheme(

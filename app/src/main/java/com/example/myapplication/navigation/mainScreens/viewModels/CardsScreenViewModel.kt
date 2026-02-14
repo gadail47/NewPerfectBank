@@ -7,6 +7,7 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.myapplication.App
 import com.example.myapplication.classes.CardUiModel
+import com.example.myapplication.navigation.mainScreens.CardStatus
 import com.example.myapplication.network.API
 import com.example.myapplication.network.requests.ChangeNameRequest
 import com.example.myapplication.network.requests.ChangePINRequest
@@ -47,18 +48,20 @@ class CardsScreenViewModel: ViewModel() {
 
 
     fun getNumbers(index : Int){
-        if(!cardsUI[index].isNumbersShowed.value)
+        if(cardsUI[index].isNumbersShowed.value == CardStatus.Hidden)
         {
+            cardsUI[index].isNumbersShowed.value = CardStatus.Loading
+
             (viewModelScope.launch {
                 val response = API.retrofitSerivce.getnums(cards[index].card_id)
                 if (response.isSuccessful) {
                     cards[index].numbers = response.body()!!.number
-                    cardsUI[index].isNumbersShowed.value = !cardsUI[index].isNumbersShowed.value
+                    cardsUI[index].isNumbersShowed.value = CardStatus.Showed
                 }
             })
         }
         else{
-            cardsUI[index].isNumbersShowed.value = !(cardsUI[index].isNumbersShowed.value)
+            cardsUI[index].isNumbersShowed.value = CardStatus.Hidden
         }
     }
     fun getCvc(index : Int)

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.fragment.app.FragmentActivity
 import androidx.lifecycle.lifecycleScope
@@ -34,13 +35,17 @@ import com.example.myapplication.navigation.bars.TopBar
 import com.example.myapplication.navigation.mainScreens.CardsScreen
 import com.example.myapplication.navigation.mainScreens.HomeScreen
 import com.example.myapplication.navigation.mainScreens.SettingsScreen
+import com.example.myapplication.navigation.mainScreens.Theme
 import com.example.myapplication.navigation.mainScreens.mail.MailScreen
+import com.example.myapplication.navigation.mainScreens.mail.PrivateMessage
 import com.example.myapplication.navigation.mainScreens.transfersScreens.ConfirmScreen
+import com.example.myapplication.navigation.mainScreens.transfersScreens.RequestScreen
 import com.example.myapplication.navigation.mainScreens.transfersScreens.TransferScreen
 import com.example.myapplication.network.API
 import com.example.myapplication.network.JWTToken
 import com.example.myapplication.network.requests.TransferRequest
 import com.example.myapplication.ui.theme.MyApplicationTheme
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import okhttp3.MediaType.Companion.toMediaTypeOrNull
@@ -53,28 +58,38 @@ class NavHosts : FragmentActivity() {
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
         setContent {
-            if (JWTToken.access.value == null) {
+            if (JWTToken.access.collectAsState().value == null) {
                 logout() // Exit if token is null
             }
+            var isDarkMode = CurrencyOfUser.DefaultVariables.getTheme().collectAsState(
+                initial = Theme.System
+            )
+            MyApplicationTheme (
+                 isDarkMode.value
+            )
+            {
+                AppNavHost {
 
-            MyApplicationTheme {
-                AppNavHost()
+                }
             }
         }
     }
     fun logout(){
-        startActivity(
-            Intent(
-                App.appContext,
-                MainActivity::class.java
+        lifecycleScope.launch{
+            startActivity(
+                Intent(
+                    App.appContext,
+                    MainActivity::class.java
+                )
             )
-        )
-        finish()
+            delay(1500)
+            finish()
+        }
     }
 
     @RequiresApi(Build.VERSION_CODES.O)
     @Composable
-    private fun AppNavHost() {
+    private fun AppNavHost(changeTheme: (Theme) -> Unit) {
 //        NavHost(
 //            navController = navHostController,
 //            startDestination = "Home",
@@ -180,7 +195,15 @@ class NavHosts : FragmentActivity() {
                     backStack = backStack,
                     entryProvider = entryProvider {
                         entry<Home> { entry ->
-                            HomeScreen().Home( add = { target: NavKey -> backStack.add(target) })
+                            HomeScreen().Home(
+                                toTransfer = {
+                                target: NavKey -> backStack.add(target)
+
+                            },
+                                toRequest = {
+                                    target: NavHosts.MainApp.TransferScreens.Request -> backStack.add(target)
+                                }
+                            )
                         }
                         entry<Cards> { entry ->
                             CardsScreen().CreditCards()
@@ -188,9 +211,22 @@ class NavHosts : FragmentActivity() {
                         entry<Settings> { entry ->
                             SettingsScreen().Settings({
                                 imgPicker
-                            })
+                            },
+                             changeTheme =   {
+                                    changeTheme(it)
+                                }
+                            )
                         }
                         //-------------------------------------
+                        // Transfers
+                        entry<MainApp.TransferScreens.Request>{
+                            RequestScreen().Request(
+                                onClick = {
+                                    backStack.removeLastOrNull()
+                                },
+                                bank_account_receiver = it.bank_account_receiver
+                            )
+                        }
                         entry<MainApp.TransferScreens.Transfer>{
                             TransferScreen().Transfer(
                                 onClick = {
@@ -203,17 +239,17 @@ class NavHosts : FragmentActivity() {
                         }
                         entry<MainApp.TransferScreens.Confirm>{ route-> // route - field that helps us give data from another screen
                             ConfirmScreen().Confirm(
-                                TransferRequest(
-                                    id = route.id,
-                                    money = route.money
                                 )
-                            )
+
                         }
                         entry<MainApp.TransferScreens.Invoice>{
                         }
                         //-------------------------------------
                         entry<MainApp.MailScreens.Mail>{
-                            MailScreen().Mail()
+                            MailScreen().Mail({ backStack.add(MainApp.MailScreens.AiAssistant) })
+                        }
+                        entry<MainApp.MailScreens.AiAssistant>{
+                            PrivateMessage().Messages()
                         }
                     },
 
@@ -253,7 +289,9 @@ class NavHosts : FragmentActivity() {
             @Serializable
             data object Transfer : TransferScreens("Transfer")
             @Serializable
-            data object Request : TransferScreens("Request")
+            data class Request(
+                val bank_account_receiver : String
+            ) : TransferScreens("Request")
             @Serializable
             data class Confirm(
                 val id : String,
@@ -268,6 +306,7 @@ class NavHosts : FragmentActivity() {
         {
             @Serializable
             data object Mail : MailScreens("Mail")
+            data object AiAssistant : MailScreens("Assistant")
         }
     }
     private val imgPicker = registerForActivityResult(ActivityResultContracts.PickVisualMedia()){ uri ->

@@ -26,7 +26,7 @@ import com.example.myapplication.navigation.NavHosts
 import com.example.myapplication.navigation.mainScreens.viewModels.Status
 import com.example.myapplication.network.API
 import com.example.myapplication.network.JWTToken
-import com.example.myapplication.ui.theme.MyApplicationTheme
+import com.example.myapplication.ui.theme.ui.theme.MyApplicationTheme
 import kotlinx.coroutines.launch
 import kotlinx.serialization.Serializable
 import java.util.concurrent.Executor

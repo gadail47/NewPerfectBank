@@ -13,7 +13,7 @@ import kotlinx.coroutines.launch
 class RegistrationViewModel : ViewModel() {
     var name by mutableStateOf<String>("")
     var surname by mutableStateOf<String>("")
-    var phonenumber by mutableStateOf<String>("")
+    var phonenumber by mutableStateOf<String>("+")
     var email by mutableStateOf<String>("")
     var password by mutableStateOf<String>("")
     var repeatpassword by mutableStateOf<String>("")
@@ -30,7 +30,7 @@ class RegistrationViewModel : ViewModel() {
         return email.length == 0 && !email.contains("@") && !email.contains(".")
     }
     fun isPhoneError() : Boolean{
-        return phonenumber.length == 0
+        return phonenumber.length == 1
     }
 
     fun registrate(){

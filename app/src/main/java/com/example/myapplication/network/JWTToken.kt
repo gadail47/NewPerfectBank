@@ -1,10 +1,10 @@
 package com.example.myapplication.network
 
-import androidx.compose.runtime.mutableStateOf
 import com.example.myapplication.App
 import com.example.myapplication.dataStore.TokenKeyStore
 import com.example.myapplication.keys.KeyStoreInit
 import com.example.myapplication.network.responses.LoginResponse
+import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.runBlocking
 import okhttp3.Authenticator
 import okhttp3.Request
@@ -13,7 +13,7 @@ import okhttp3.Route
 
 object JWTToken: Authenticator
 {
-    private var _access = mutableStateOf<String?>(null)
+    private var _access = MutableStateFlow<String?>(null)
     val access = _access
     override fun authenticate(route: Route?, response: Response): Request? {
         if(

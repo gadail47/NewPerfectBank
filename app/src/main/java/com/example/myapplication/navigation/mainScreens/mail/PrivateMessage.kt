@@ -1,6 +1,7 @@
 package com.example.myapplication.navigation.mainScreens.mail
 
 import android.os.Build
+import android.os.Build.VERSION_CODES.VANILLA_ICE_CREAM
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -8,10 +9,13 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -23,87 +27,149 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.viewmodel.compose.viewModel
 import com.example.myapplication.R
-import java.time.LocalDate
+import com.example.myapplication.navigation.mainScreens.viewModels.PrivateMessageViewModel
+import com.example.myapplication.network.assistant.Message
 
 class PrivateMessage {
-    @RequiresApi(Build.VERSION_CODES.O)
+    @RequiresApi(VANILLA_ICE_CREAM)
     @Composable
-    fun Messages(){
+    fun Messages(
+        viewModel: PrivateMessageViewModel = viewModel()
+    ){
         var text by remember{ mutableStateOf("") }
-        val list = mutableListOf<Message>(Message("hi", LocalDate.now(), true ), Message("helo", LocalDate.now(), false ),)
         //TODO Make api that makes request to server that get any messages
         Column(
             Modifier.fillMaxSize(),
             verticalArrangement = Arrangement.Bottom
         ){
             LazyColumn(
-                reverseLayout = true,
+                reverseLayout = false,
+                modifier = Modifier.padding(bottom = 80.dp)
             ) {
-                items(list.size) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth(),
-                        contentAlignment =
-                            if(list[it]._isMe)
-                                Alignment.CenterEnd
-                            else
-                                Alignment.CenterStart
+                items(viewModel.messages.size) {
+                    if(viewModel.messages[it].role != Role.System.name){
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(horizontal = 16.dp, vertical = 8.dp)
+                            ,
+                            contentAlignment =
+                                if (viewModel.messages[it].role == Role.User.name)
+                                    Alignment.CenterEnd
+                                else
+                                    Alignment.CenterStart
 
-                    ){
-                        Row(
-                            verticalAlignment = Alignment.Top
                         ) {
-                            if(!list[it]._isMe) {
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_account),
-                                    null
-                                )
-                            }
-                            Box(
-                                contentAlignment = Alignment.TopStart,
-                                modifier = Modifier.background(
-                                    if (list[it]._isMe)
-                                        MaterialTheme.colorScheme.secondaryContainer
-                                    else
-                                        MaterialTheme.colorScheme.primaryContainer,
-                                ),
+                            Row(
+                                verticalAlignment = Alignment.Top
+                            ) {
+                                if (viewModel.messages[it].role != Role.User.name) {
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_account),
+                                        null
+                                    )
+                                }
+                                Box(
+                                    contentAlignment = Alignment.TopStart,
+                                    modifier = Modifier
+                                        .clip(
+                                            MaterialTheme.shapes.large
+                                        )
+                                        .background(
+                                            if (viewModel.messages[it].role == Role.User.name)
+                                                MaterialTheme.colorScheme.secondaryContainer
+                                            else
+                                                MaterialTheme.colorScheme.primaryContainer,
+                                        )
+                                    ,
 
-                                ) {
-                                Text(
-                                    list[it]._text,
-                                    modifier = Modifier.padding(18.dp)
-                                )
+                                    ) {
+                                    Text(
+                                        viewModel.messages[it].content,
+                                        modifier = Modifier.padding(18.dp)
+                                    )
+                                }
+                                if (viewModel.messages[it].role == Role.User.name)
+                                    Icon(
+                                        painter = painterResource(R.drawable.ic_account),
+                                        null
+                                    )
                             }
-                            if(list[it]._isMe)
-                                Icon(
-                                    painter = painterResource(R.drawable.ic_account),
-                                    null
-                                )
                         }
                     }
                 }
             }
+
+        }
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .fillMaxHeight(),
+            contentAlignment = Alignment.BottomCenter
+        ){
             Box(
-                modifier = Modifier.padding(16.dp)
-            ){
+                modifier = Modifier
+                    .padding(16.dp)
+            ) {
                 OutlinedTextField(
                     value = text,
                     onValueChange = { text = it },
                     modifier = Modifier.fillMaxWidth(),
                     placeholder = { Text("Message") },
-                     trailingIcon = {
+                    leadingIcon = {
+                        Icon(
+                            painter = painterResource(
+                                R.drawable.delete
+                            ),
+                            null,
+                            modifier = Modifier.clickable(
+                                onClick = {
+                                    val temp = viewModel.messages.first()
+                                    viewModel.messages.clear()
+                                    viewModel.messages.add(temp)
+                                }
+                            )
+                        )
+                    },
+                    trailingIcon = {
                         Icon(
                             painter = painterResource(R.drawable.ic_send),
                             null,
                             modifier = Modifier.clickable(onClick = {
-                                list.add(Message(text, LocalDate.now(), true))
+                                viewModel.messages.add(
+                                    Message(
+                                        Role.User.name,
+                                        text
+                                    )
+                                )
                                 text = ""
+                                viewModel.sendAi()
+
                             })
                         )
-                    }
+                    },
+                    keyboardOptions = KeyboardOptions.Default.copy(
+                        imeAction = ImeAction.Done
+                    ),
+                    keyboardActions = KeyboardActions(
+                        onDone = {
+                            viewModel.messages.add(
+                                Message(
+                                    Role.User.name,
+                                    text
+                                )
+                            )
+                            text = ""
+                            viewModel.sendAi()
+                        }
+                    )
                 )
             }
         }
@@ -115,11 +181,10 @@ class PrivateMessage {
         showSystemUi = true
     )
     fun PreviewMessages(){
-        Messages()
     }
 }
-class Message(text: String, date : LocalDate, isMe : Boolean){
-    var _text : String = text
-    val _date1 : LocalDate = date
-    val _isMe : Boolean = isMe
+sealed class Role(val name : String) {
+    data object User : Role("user")
+    data object System : Role("system")
+    data object Assistant : Role("assistant")
 }

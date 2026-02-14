@@ -8,7 +8,9 @@ import androidx.lifecycle.viewModelScope
 import com.example.myapplication.classes.Currency
 import com.example.myapplication.dataStore.CurrencyOfUser
 import com.example.myapplication.network.API
+import com.example.myapplication.network.JWTToken
 import com.example.myapplication.network.requests.ChangeMailRequest
+import com.example.myapplication.network.requests.ChangePassRequest
 import com.example.myapplication.network.requests.ChangePhoneRequest
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -119,4 +121,23 @@ class SettingsScreenViewModel : ViewModel() {
             )
         }
     }
+    fun changePassword(oldPass : String, newPass : String){
+        viewModelScope.launch {
+            val response = API.retrofitSerivce.changePass(
+                ChangePassRequest(
+                    oldpass = oldPass,
+                    newpass = newPass
+                )
+            )
+        }
+    }
+    fun globalLogOut(){
+        viewModelScope.launch {
+            val response  = API.retrofitSerivce.globalLogOut()
+            delay(1500)
+            if(response.isSuccessful)
+                JWTToken.access.value = null
+        }
+    }
+
 }
