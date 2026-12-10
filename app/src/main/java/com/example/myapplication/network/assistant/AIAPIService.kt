@@ -18,7 +18,7 @@ val aiRetrofit = Retrofit.Builder()
 interface AIAPIService {
 @POST("/openai/v1/chat/completions")
 suspend fun getResponse(
-    @Header("Authorization") token : String = "Bearer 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",
+    @Header("Authorization") token : String = "Bearer",
     @Body aiRequest: AiRequest
 ) : Response<AiResponse>
 
